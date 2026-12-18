@@ -1,4 +1,4 @@
-object SyntAnal9: TLibSyntAnalyzer
+object SyntAnal7: TLibSyntAnalyzer
   Formats = <
     item
       DisplayName = 'Comment'
@@ -47,29 +47,23 @@ object SyntAnal9: TLibSyntAnalyzer
       Font.Height = -13
       Font.Name = 'Courier New'
       Font.Style = []
+    end
+    item
+      DisplayName = 'Script BG'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -13
+      Font.Name = 'Courier New'
+      Font.Style = []
+      BgColor = clMoneyGreen
+      FormatType = ftBackGround
     end>
   TokenRules = <
     item
       DisplayName = 'Comment'
       StyleName = 'Comment'
       TokenType = 1
-      Expression = '\# .*'
-      ColumnFrom = 0
-      ColumnTo = 0
-    end
-    item
-      DisplayName = 'String'
-      StyleName = 'String'
-      TokenType = 4
-      Expression = '("|'#39') (\\\1|\\\\|.)*? (\1|$)'
-      ColumnFrom = 0
-      ColumnTo = 0
-    end
-    item
-      DisplayName = 'Symbol'
-      StyleName = 'Symbol'
-      TokenType = 3
-      Expression = '[\+\*=<>&\|\^\\!%]+'
+      Expression = '\#.*'
       ColumnFrom = 0
       ColumnTo = 0
     end
@@ -77,14 +71,30 @@ object SyntAnal9: TLibSyntAnalyzer
       DisplayName = 'Id'
       StyleName = 'Id'
       TokenType = 2
-      Expression = '[a-z_]\w*'
+      Expression = '^[a-z_]\w*'
+      ColumnFrom = 0
+      ColumnTo = 0
+    end
+    item
+      DisplayName = 'String'
+      StyleName = 'String'
+      TokenType = 4
+      Expression = '("|'#39')(\\.|.)*?(\1|$)'
+      ColumnFrom = 0
+      ColumnTo = 0
+    end
+    item
+      DisplayName = 'Symbol'
+      StyleName = 'Symbol'
+      TokenType = 3
+      Expression = '[\+\*=<>&\|\^\\!%\[\],]+'
       ColumnFrom = 0
       ColumnTo = 0
     end
     item
       DisplayName = 'Var'
       StyleName = 'Var'
-      TokenType = 2
+      TokenType = 5
       Expression = '\$\w+'
       ColumnFrom = 0
       ColumnTo = 0
@@ -105,10 +115,13 @@ object SyntAnal9: TLibSyntAnalyzer
             'ENV'
             'EXPOSE'
             'FROM'
+            'HEALTHCHECK'
             'LABEL'
             'MAINTAINER'
             'ONBUILD'
             'RUN'
+            'SHELL'
+            'STOPSIGNAL'
             'USER'
             'VOLUME'
             'WORKDIR')
@@ -118,20 +131,35 @@ object SyntAnal9: TLibSyntAnalyzer
       IgnoreAsParent = False
     end>
   CodeTemplates = <>
-  SubAnalyzers = <>
+  SubAnalyzers = <
+    item
+      DisplayName = 'Shell script'
+      StyleName = 'Script BG'
+      StartExpression = '(?-i)^\x20*(ONBUILD\x20+)?(RUN|CMD|ENTRYPOINT)\x20+(?!\[)'
+      EndExpression = '^\S'
+      SyntAnalyzer = SyntAnal2
+      ToTextEnd = True
+    end>
   SampleText.Strings = (
-    '# Comt'
-    '# Test'
+    '# Commment'
     'FROM dockerfile/test'
     'ENV $Name/Test && \'
-    '  cd root'
-    '  "test"  + '#39'test'#39)
+    '  cd "test" + '#39'test'#39
+    'RUN docarchive=doc-chm.zip; \'
+    '    wget --no-verbose --output-document=/$docarchive'
+    '    if [ ! -f /$docarchive ]; then \'
+    '      exit 1; \'
+    '    fi;'
+    ''
+    'RUN ["apt-get", "install"]'
+    'SHELL ["/bin/bash", "-c"]')
   TokenTypeNames.Strings = (
     'Unknown'
     'Comment'
     'Id'
     'Symbol'
-    'String')
+    'String'
+    'Var')
   Extentions = 'Dockerfile /Dockerfile'
   LexerName = 'Dockerfile'
   SkipSpaces = False

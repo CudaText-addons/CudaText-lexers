@@ -5,3 +5,4 @@ subdir=-
 
 [lexer1]
 file=Dockerfile
+link1=Bash script
