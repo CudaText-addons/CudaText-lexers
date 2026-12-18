@@ -164,7 +164,7 @@ object SyntAnal7: TLibSyntAnalyzer
   LexerName = 'Dockerfile'
   SkipSpaces = False
   Notes.Strings = (
-    'Alexey (CudaText)')
+    'Alexey Torgashin (CudaText)')
   RestartFromLineStart = True
   LineComment = '#'
   Charset = DEFAULT_CHARSET
