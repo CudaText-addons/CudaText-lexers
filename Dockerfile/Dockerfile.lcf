@@ -132,11 +132,11 @@ object SyntAnal9: TLibSyntAnalyzer
     'Id'
     'Symbol'
     'String')
-  Extentions = '/Dockerfile'
+  Extentions = 'Dockerfile /Dockerfile'
   LexerName = 'Dockerfile'
   SkipSpaces = False
   Notes.Strings = (
-    'Alex (Synwrite)')
+    'Alexey (CudaText)')
   RestartFromLineStart = True
   LineComment = '#'
   Charset = DEFAULT_CHARSET
